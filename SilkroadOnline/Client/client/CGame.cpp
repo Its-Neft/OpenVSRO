@@ -1563,14 +1563,17 @@ namespace
         bool        bClearOption12E;     // SClientSettings::byLoginOption12E
         bool        bClearOption129;     // SClientSettings::byLoginOption129
     };
-    // "Vietnam" is compared too, without any effect.
+    // In the order of the original. The branch after the "English" comparison is patched to NOPs
+    // (0x847CF9), so that entry applies to every language and the entries after it can still replace
+    // it; "Vietnam" is compared too, but its assignments are jumped over (0x847D2D). A type.txt with
+    // Language = "Vietnam" therefore runs as English.
     const SLanguageName kLanguageNames[] =
     {
         { "Korean",    0, false, false, false },
         { "Chinese",   1, false, true,  true  },
         { "Taiwan",    2, false, false, true  },
         { "Japan",     3, false, false, true  },
-        { "English",   4, true,  false, true  },
+        { NULL,        4, true,  false, true  },   // "English", whatever the name
         { "Thailand",  8, true,  false, true  },
         { "Russia",    9, true,  false, true  },
         { "Turkey",    7, true,  false, true  },
@@ -1975,7 +1978,7 @@ void CGame::LoadStartupOptions()
                 for ( size_t i = 0; i < sizeof(kLanguageNames) / sizeof(kLanguageNames[0]); ++i )
                 {
                     const SLanguageName& language = kLanguageNames[i];
-                    if ( strcmp(language.pszName, strToken.c_str()) )
+                    if ( language.pszName && strcmp(language.pszName, strToken.c_str()) )
                         continue;
                     m_settings.dwLanguage = language.dwLanguage;
                     if ( language.bClearOption12C )
