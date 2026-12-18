@@ -34,7 +34,8 @@ void CItemReuseDelayManager::Update()
         {
             int nRemain = it->nRemainTime - nElapsed;
             it->nRemainTime = (nRemain <= 0) ? 0 : nRemain;
-            float fRate = it->nTotalTime ? (float)it->nRemainTime / it->nTotalTime : 0.0f;   // Not in the original (fix): if (fRate <= 0.0f)
+            float fRate = it->nTotalTime ? (float)it->nRemainTime / it->nTotalTime : 0.0f;   // Not in the original (fix): no division by a total time of 0
+            if (fRate <= 0.0f)
                 fRate = 0.0f;
             it->fRemainRate = fRate;
             ++it;
@@ -57,7 +58,8 @@ void CItemReuseDelayManager::Update()
         {
             int nRemain = it->second.nRemainTime - nElapsed;
             it->second.nRemainTime = (nRemain <= 0) ? 0 : nRemain;
-            float fRate = it->second.nTotalTime ? (float)it->second.nRemainTime / it->second.nTotalTime : 0.0f;   // Not in the original (fix): if (fRate <= 0.0f)
+            float fRate = it->second.nTotalTime ? (float)it->second.nRemainTime / it->second.nTotalTime : 0.0f;   // Not in the original (fix): no division by a total time of 0
+            if (fRate <= 0.0f)
                 fRate = 0.0f;
             it->second.fRemainRate = fRate;
         }
@@ -79,7 +81,8 @@ void CItemReuseDelayManager::Update()
         {
             int nRemain = it->second.nRemainTime - nElapsed;
             it->second.nRemainTime = (nRemain <= 0) ? 0 : nRemain;
-            float fRate = it->second.nTotalTime ? (float)it->second.nRemainTime / it->second.nTotalTime : 0.0f;   // Not in the original (fix): if (fRate <= 0.0f)
+            float fRate = it->second.nTotalTime ? (float)it->second.nRemainTime / it->second.nTotalTime : 0.0f;   // Not in the original (fix): no division by a total time of 0
+            if (fRate <= 0.0f)
                 fRate = 0.0f;
             it->second.fRemainRate = fRate;
         }

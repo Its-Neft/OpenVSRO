@@ -886,12 +886,15 @@ void CNIFOption::SelectDisplayMode(BYTE byConfig)
     if ( m_vecVideoSlots[0]->m_pCombo->GetSelection() == SDisplayConfig::PRESET_CUSTOM )
         StoreQualityLevels(&config.custom);
 
-    // Not in the original (fix): 0x5FD5F0 uses the mode data even when its lookup fails.
     // Both configurations take the chosen resolution and brightness.
     DWORD dwModeData = 0;
     if ( !m_listCtrl.GetItemData(m_pResolutionCombo->GetSelection(), &dwModeData) )
         BSAssertDialog(0x3DF, kOptionSourceFile, "NULL");
     D3DDISPLAYMODE* pMode = reinterpret_cast<D3DDISPLAYMODE*>(dwModeData);
+    // Not in the original (fix): 0x5FD5F0 writes through the mode data even when its lookup failed
+    // (a NULL pointer); the selection is left unchanged then.
+    if ( !pMode )
+        return;
     pMode->RefreshRate = 0;
     for ( int i = 0; i < SDisplaySettings::CONFIG_COUNT; ++i )
     {
@@ -928,11 +931,14 @@ void CNIFOption::SelectGraphicsPreset(BYTE byPreset)
 // 0x5FB820
 void CNIFOption::UpdateCustomGraphicsPreset()
 {
-    // Not in the original (fix): 0x005FB820 omits the visible graphics option at index 15.
     SDisplayConfig& config = GetCurrentConfig();
     bool bChanged = false;
-    for ( int i = 1; i <= 13; ++i )
+    // Not in the original (fix): 0x5FB820 compares entries 1..13 only, so a change of the visible
+    // option 15 never switches the preset to custom; 15 is compared too (14 is not a row).
+    for ( int i = 1; i <= 15; ++i )
     {
+        if ( i == 14 )
+            continue;
         if ( config.current.abEntry[i] != m_aVideoOption[i].bySelection )
         {
             bChanged = true;
