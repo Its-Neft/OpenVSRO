@@ -284,6 +284,12 @@ int CNIFOption::OnMouseWheel(int /*nKeys*/, int nDelta, int /*x*/, int /*y*/)
 // slot 43 (0x5F63B0)
 char CNIFOption::CloseWindow()
 {
+    // Not in the original (fix): the volume sliders and mute boxes play their values at once
+    // (UpdateChildrenAndOrder, OnMuteChanged) and the original never takes that preview back when the window closes
+    // without applying (Cancel 0x5F6490, Escape 0x5F6470, the close button). The applied options are
+    // played again and the controls show them; after OK / Apply they are the same values.
+    g_Game.ApplyAudioOptions(&g_Game.m_audioOptions);
+    LoadAudioSettings();
     SetVisible(0);
     static_cast<CIFSystemWnd*>(GetParent())->ToggleOptionWnd(0);
     g_pCGInterface->FindWindow98()->SetVisible(0);
@@ -359,8 +365,6 @@ void CNIFOption::OnAccept()
 // 0x5F6490
 void CNIFOption::OnCancel()
 {
-    // Not in the original (fix): 0x5F6490 closes the dialog without reverting the audio preview.
-    g_Game.ApplyAudioOptions(&g_Game.m_audioOptions);
     CloseWindow();
 }
 
